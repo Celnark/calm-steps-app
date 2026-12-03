@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Calm Steps Visual Schedule</title><meta name="theme-color" content="#FBF7EE"><meta name="description" content="Picture schedule, First-Then board, star board and visual timer.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Calm Steps">
+<style>
+@font-face{font-family:'DM Sans';font-weight:100 1000;font-display:swap;src:url(dmsans.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-weight:400 700;font-display:swap;src:url(lora.woff2) format('woff2')}
+:root{--bg:#FBF7EE;--ink:#2B3A33;--mu:#6F7C74;--f:#2F4A3F;--sage:#8BA888;--soft:#E1EADF;--sand:#F0E7D6;--clay:#A5694A;--line:#D8D1C2;--card:#fff;
+--serif:'Lora',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--tab:72px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+#app{min-height:100%;padding:calc(env(safe-area-inset-top,0px) + 14px) max(16px,env(safe-area-inset-right,0px)) calc(var(--tab) + env(safe-area-inset-bottom,0px) + 20px) max(16px,env(safe-area-inset-left,0px));max-width:980px;margin:0 auto}
+h1{font:700 1.7rem/1.15 var(--serif);color:var(--f);margin:4px 0 12px}
+h2{font:700 1.15rem var(--serif);color:var(--f);margin:20px 0 10px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin-right:auto}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;border:2px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;font-weight:700;font-size:.95rem;white-space:nowrap}
+.chip.on{background:var(--f);border-color:var(--f);color:#fff}
+.prog{display:flex;align-items:center;gap:12px;margin:12px 0 4px;font-weight:700;color:var(--mu)}
+.bar{flex:1;height:12px;border-radius:99px;background:var(--sand);overflow:hidden}.bar i{display:block;height:100%;background:var(--sage);border-radius:99px;transition:width .4s}
+/* cards */
+.card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:4px solid var(--cc,#ccc);border-radius:22px;background:var(--card);padding:12px 10px 10px;width:100%;aspect-ratio:1;box-shadow:0 3px 10px rgba(47,74,63,.08)}
+.card .ic{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.card .ic svg,.card .ic img{max-height:100%;max-width:100%;height:100%;object-fit:cover;border-radius:12px}
+.card .ic .txt{font:700 1.3rem var(--serif);color:var(--f);text-align:center}
+.card .lb{font-weight:700;font-size:1rem;line-height:1.1;text-align:center}
+.card.done{opacity:.5}.card.done:after{content:"";position:absolute;inset:auto 8px 8px auto;width:34px;height:34px;border-radius:50%;background:var(--sage) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+.now{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:22px;align-items:center;background:var(--soft);border-radius:28px;padding:20px}
+.now .card{border-width:6px}.now .card .lb{font-size:1.5rem}
+.now .say{font:700 1.6rem/1.25 var(--serif);color:var(--f)}.now .say small{display:block;font:500 1rem var(--sans);color:var(--mu);margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,140px),1fr));gap:12px}
+.grid.sm{--cw:96px}.grid.sm .card .lb{font-size:.8rem}.grid.sm .card{border-width:3px;border-radius:16px;padding:8px 6px 6px}
+.big .grid{--cw:180px}
+.hint{color:var(--mu);font-size:.95rem;margin:6px 0}
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:700;background:var(--f);color:#fff}
+.btn.ghost{background:var(--card);color:var(--f);border:2px solid var(--line)}
+.btn.warn{background:#C7787A}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.celebrate{text-align:center;padding:30px 10px;background:var(--soft);border-radius:28px}
+.celebrate .card{max-width:220px;margin:0 auto 14px;pointer-events:none}
+.celebrate b{display:block;font:700 2rem var(--serif);color:var(--f);margin-bottom:6px}
+/* tab bar */
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));z-index:5}
+.tabs button{flex:1;max-width:150px;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.78rem;font-weight:700;color:var(--mu);padding:6px 2px;border-radius:12px}
+.tabs button svg{width:28px;height:28px}
+.tabs button.on{color:var(--f);background:var(--soft)}
+/* edit */
+.list{display:flex;flex-direction:column;gap:8px}
+.it{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:8px 10px}
+.it .card{width:64px;flex:none;border-width:3px;border-radius:12px;padding:5px;box-shadow:none}.it .card .lb{display:none}
+.it .nm{flex:1;font-weight:700;min-width:0}
+.ib{width:44px;height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:1.2rem;font-weight:700;color:var(--f);flex:none}
+input[type=text],input[type=search],select{font:inherit;border:2px solid var(--line);border-radius:12px;padding:11px 14px;background:var(--card);color:var(--ink);width:100%}
+label.f{display:block;font-weight:700;margin:12px 0 6px}
+.set{display:flex;flex-direction:column;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.set .row{justify-content:space-between}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.seg button{border:0;background:var(--card);padding:8px 14px;font-weight:700}.seg button.on{background:var(--f);color:#fff}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(43,58,51,.45);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:980px;height:92%;border-radius:24px 24px 0 0;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:10px}
+.sheet .scroll{flex:1;overflow-y:auto;padding-bottom:10px}
+.own{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+/* first-then */
+.ft{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;align-items:center}
+.ft .col{display:flex;flex-direction:column;gap:10px;align-items:center}
+.ft .lbl{font:700 1.6rem var(--serif);color:#fff;border-radius:14px;padding:6px 0;width:100%;text-align:center}
+.ft .arrow{font-size:2.4rem;color:var(--clay);font-weight:700}
+.ft .card{max-width:300px}
+/* token */
+.stars{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:18px 0}
+.star{width:84px;height:84px;border-radius:50%;border:3px dashed var(--line);background:var(--card);display:flex;align-items:center;justify-content:center}
+.star svg{width:60px;height:60px}.star.on{border:3px solid #E2B65C;background:#FFF6DE}
+/* timer */
+.tm{display:flex;flex-direction:column;align-items:center;gap:16px}
+.dial{width:min(320px,80vw);aspect-ratio:1;position:relative}
+.dial svg{width:100%;height:100%}
+.dial b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 3rem var(--serif);color:var(--f);font-variant-numeric:tabular-nums}
+.msg{background:var(--sand);border-radius:16px;padding:12px 16px;font-weight:700;color:var(--f)}
+@media (max-width:560px){.now{grid-template-columns:1fr;text-align:center}.now .card{max-width:240px;margin:0 auto}.ft{grid-template-columns:1fr;}.ft .arrow{transform:rotate(90deg)}.ft .card{max-width:200px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+
+</style></head><body><main id="app"></main><nav class="tabs" id="tabs" aria-label="Sections"></nav>
+<script>
+// Calm Steps bundle - shared icon set + renderers (used by book pages AND the review canvas)
+// Icons: 100x100, flat earth palette, one outline weight. Drawn by Claude (own vector art, no clipart).
+(function (g) {
+  const K = { S: '#EFC6A4', H: '#6B4A3A', G: '#9DB89A', Gd: '#6E8F6B', C: '#DDB49C', Cd: '#B97A57', Y: '#F0CE7E', B: '#A9C6D6', Bl: '#DCEAF1', W: '#FFFFFF', R: '#D98C7A', P: '#BFB2D2', N: '#2B3A33', Sd: '#E9DCC0' };
+  const I = b => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g stroke="${K.N}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${b}</g></svg>`;
+  const f = c => `fill="${K[c] || c}"`, nf = 'fill="none"';
+  const person = (x, y, s, body, hair) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-16 50v-20a16 16 0 0 1 32 0v20Z" ${f(body)}/><circle cx="0" cy="0" r="12" ${f('S')}/><path d="M-12 -2a12 12 0 0 1 24 0c-4-6-16-8-24 0Z" ${f(hair || 'H')}/></g>`;
+
+  const ICONS = {
+    wake: I(`<path d="M8 72H92" ${nf}/><path d="M26 72a24 24 0 0 1 48 0Z" ${f('Y')}/><path d="M50 36V24M28 46l-8-8M72 46l8-8M18 62H10M90 62h-8" ${nf}/><path d="M20 84h60" ${nf}/>`),
+    toilet: I(`<rect x="28" y="12" width="44" height="22" rx="5" ${f('W')}/><path d="M20 40h60v4a30 22 0 0 1-60 0Z" ${f('W')}/><path d="M36 64l-4 22h36l-4-22" ${f('W')}/><path d="M60 22h6" ${nf}/>`),
+    washhands: I(`<path d="M18 26h38a16 16 0 0 1 16 16v6H60v-4a4 4 0 0 0-4-4H18Z" ${f('Gd')}/><path d="M36 26V16M28 16h16" ${nf}/><path d="M66 56c-4 6-4 10 0 10s4-4 0-10Z" ${f('B')}/><path d="M12 72h76l-8 16H20Z" ${f('W')}/><circle cx="36" cy="64" r="5" ${f('Bl')}/><circle cx="46" cy="58" r="3.5" ${f('Bl')}/><circle cx="28" cy="56" r="3" ${f('Bl')}/>`),
+    teeth: I(`<g transform="rotate(-38 50 50)"><rect x="8" y="46" width="64" height="12" rx="6" ${f('G')}/><rect x="66" y="34" width="24" height="12" rx="3" ${f('W')}/><path d="M71 34v12M78 34v12M85 34v12" ${nf}/><path d="M68 34c4-8 18-8 22 0" ${f('B')}/></g>`),
+    bath: I(`<path d="M24 50V26a9 9 0 0 1 18 0" ${nf}/><path d="M10 50h80v6a24 24 0 0 1-24 24H34a24 24 0 0 1-24-24Z" ${f('W')}/><path d="M26 80l-4 8M74 80l4 8" ${nf}/><circle cx="40" cy="44" r="7" ${f('Bl')}/><circle cx="54" cy="40" r="9" ${f('Bl')}/><circle cx="68" cy="45" r="6" ${f('Bl')}/>`),
+    shower: I(`<path d="M20 90V22a10 10 0 0 1 10-10h14a10 10 0 0 1 10 10v6" ${nf}/><path d="M38 34a16 8 0 0 1 32 0Z" ${f('G')}/><path d="M44 46l-4 10M54 46v12M64 46l4 10M48 66l-2 8M60 66l2 8" stroke="${K.B}" ${nf}/>`),
+    dress: I(`<path d="M34 16L14 28l8 18 8-4v44h40V42l8 4 8-18-20-12a16 10 0 0 1-32 0Z" ${f('G')}/>`),
+    pajamas: I(`<path d="M34 16L14 28l8 18 8-4v44h40V42l8 4 8-18-20-12a16 10 0 0 1-32 0Z" ${f('P')}/><path d="M60 52a8 8 0 1 0 6 12 6 6 0 0 1-6-12Z" ${f('Y')}/>`),
+    shoes: I(`<path d="M10 66V44l16-2 10 10 18 4 22 6a12 12 0 0 1 14 12v4H10Z" ${f('C')}/><path d="M10 74h80" ${nf}/><path d="M34 52l6-4M42 56l6-4" ${nf}/>`),
+    hair: I(`<rect x="14" y="20" width="72" height="20" rx="6" ${f('C')}/><path d="M22 40v34M32 40v34M42 40v34M52 40v34M62 40v34M72 40v34M80 40v26" ${nf}/>`),
+    backpack: I(`<path d="M38 26v-6a12 12 0 0 1 24 0v6" ${nf}/><rect x="22" y="26" width="56" height="62" rx="14" ${f('G')}/><rect x="32" y="58" width="36" height="20" rx="5" ${f('Gd')}/><path d="M42 58v-6" ${nf}/>`),
+    bus: I(`<rect x="8" y="24" width="84" height="48" rx="9" ${f('Y')}/><rect x="16" y="32" width="16" height="14" rx="2" ${f('W')}/><rect x="38" y="32" width="16" height="14" rx="2" ${f('W')}/><rect x="60" y="32" width="22" height="14" rx="2" ${f('W')}/><path d="M8 56h84" ${nf}/><circle cx="28" cy="74" r="8" ${f('N')}/><circle cx="72" cy="74" r="8" ${f('N')}/>`),
+    school: I(`<path d="M50 10v14" ${nf}/><path d="M50 10h14l-4 4 4 4H50" ${f('R')}/><path d="M12 46L50 24l38 22" ${f('Cd')}/><rect x="18" y="44" width="64" height="42" ${f('C')}/><rect x="42" y="62" width="16" height="24" ${f('W')}/><rect x="26" y="54" width="10" height="10" ${f('W')}/><rect x="64" y="54" width="10" height="10" ${f('W')}/>`),
+    eat: I(`<circle cx="50" cy="52" r="26" ${f('W')}/><circle cx="50" cy="52" r="16" ${nf}/><path d="M12 24v18a5 5 0 0 0 10 0V24M17 42v42" ${nf}/><ellipse cx="84" cy="34" rx="6" ry="10" ${f('W')}/><path d="M84 44v40" ${nf}/>`),
+    breakfast: I(`<circle cx="50" cy="52" r="34" ${f('W')}/><path d="M30 46c0-12 18-16 26-8s18 4 16 16-14 16-24 14-18-10-18-22Z" ${f('W')}/><circle cx="50" cy="52" r="10" ${f('Y')}/>`),
+    lunch: I(`<path d="M14 66L50 22l36 44Z" ${f('Sd')}/><path d="M14 66l36-44 36 44" ${nf}/><path d="M18 62c10 4 20-4 32 0s22-4 32 0" stroke="${K.G}" stroke-width="6" ${nf}/><path d="M14 66h72v8H14Z" ${f('Sd')}/>`),
+    dinner: I(`<path d="M12 46h76a38 34 0 0 1-76 0Z" ${f('C')}/><path d="M30 86h40" ${nf}/><path d="M38 36c-4-6 4-10 0-18M52 36c-4-6 4-10 0-18M66 36c-4-6 4-10 0-18" ${nf}/>`),
+    snack: I(`<path d="M50 34c-10-8-34-6-34 20 0 20 14 34 24 34 4 0 6-2 10-2s6 2 10 2c10 0 24-14 24-34 0-26-24-28-34-20Z" ${f('R')}/><path d="M50 34c0-8 2-14 8-18" ${nf}/><path d="M54 24c6-8 16-8 20-4-4 6-14 8-20 4Z" ${f('G')}/>`),
+    drink: I(`<path d="M28 18h44l-6 70H34Z" ${f('W')}/><path d="M31 44h38l-3.6 44H34.6Z" ${f('B')}/><path d="M28 18h44l-6 70H34Z" ${nf}/>`),
+    sleep: I(`<path d="M10 80V32M10 64h80v16M90 64V56a8 8 0 0 0-8-8H42v16" ${nf}/><path d="M42 48h40a8 8 0 0 1 8 8v8H42Z" ${f('P')}/><rect x="16" y="50" width="22" height="14" rx="6" ${f('W')}/><path d="M58 14h12l-12 14h12M76 30h8l-8 8h8" ${nf}/>`),
+    bedtime: I(`<path d="M60 14a34 34 0 1 0 24 54A28 28 0 0 1 60 14Z" ${f('Y')}/><path d="M78 18l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" ${f('Y')}/><path d="M22 20l1.5 4 4 1.5-4 1.5L22 31l-1.5-4-4-1.5 4-1.5Z" ${f('Y')}/>`),
+    read: I(`<path d="M50 28C40 20 24 20 10 24v54c14-4 30-4 40 4 10-8 26-8 40-4V24c-14-4-30-4-40 4Z" ${f('W')}/><path d="M50 28v54M20 36c8-2 16-2 22 2M20 48c8-2 16-2 22 2M58 38c6-4 14-4 22-2M58 50c6-4 14-4 22-2" ${nf}/>`),
+    draw: I(`<g transform="rotate(-40 50 50)"><rect x="14" y="42" width="56" height="16" rx="2" ${f('Y')}/><path d="M70 42l18 8-18 8Z" ${f('S')}/><path d="M83 47.5l5 2.5-5 2.5Z" ${f('N')}/><path d="M14 42h8v16h-8Z" ${f('R')}/></g><path d="M14 86c8-8 14 4 22-4s14 4 22-2" stroke="${K.R}" ${nf}/>`),
+    play: I(`<rect x="14" y="54" width="32" height="32" rx="3" ${f('C')}/><rect x="54" y="54" width="32" height="32" rx="3" ${f('G')}/><rect x="34" y="18" width="32" height="32" rx="3" ${f('Y')}/><path d="M24 64l12 12M36 64L24 76M70 62v16M62 70h16" ${nf}/><circle cx="50" cy="34" r="7" ${nf}/>`),
+    outside: I(`<circle cx="74" cy="24" r="10" ${f('Y')}/><rect x="30" y="58" width="12" height="28" ${f('Cd')}/><circle cx="36" cy="40" r="24" ${f('G')}/><path d="M8 86h84" ${nf}/>`),
+    ball: I(`<circle cx="50" cy="50" r="36" ${f('C')}/><path d="M14 50h72M50 14c-14 18-14 54 0 72M50 14c14 18 14 54 0 72" ${nf}/>`),
+    screen: I(`<rect x="22" y="10" width="56" height="80" rx="9" ${f('Gd')}/><rect x="28" y="18" width="44" height="58" rx="2" ${f('W')}/><circle cx="50" cy="83" r="2.6" ${f('W')}/><path d="M44 38l14 9-14 9Z" ${f('R')}/>`),
+    tv: I(`<rect x="10" y="18" width="80" height="54" rx="6" ${f('Gd')}/><rect x="17" y="25" width="66" height="40" rx="2" ${f('W')}/><path d="M36 86l8-14M64 86l-8-14M30 86h40" ${nf}/>`),
+    music: I(`<path d="M36 74V24l44-10v50" ${nf}/><path d="M36 34l44-10" ${nf}/><ellipse cx="26" cy="74" rx="11" ry="8" ${f('P')}/><ellipse cx="70" cy="64" rx="11" ry="8" ${f('P')}/>`),
+    car: I(`<path d="M10 66V54l10-4 10-16h34l14 16 12 4v12Z" ${f('B')}/><path d="M34 38h12v12H26ZM52 38h10l10 12H52Z" ${f('W')}/><circle cx="28" cy="68" r="9" ${f('N')}/><circle cx="72" cy="68" r="9" ${f('N')}/>`),
+    shop: I(`<path d="M8 20h12l10 46h50l8-32H24" ${f('W')}/><circle cx="36" cy="80" r="6" ${f('N')}/><circle cx="72" cy="80" r="6" ${f('N')}/><rect x="34" y="40" width="14" height="14" rx="2" ${f('R')}/><rect x="52" y="36" width="14" height="18" rx="2" ${f('G')}/>`),
+    doctor: I(`<rect x="12" y="30" width="76" height="54" rx="8" ${f('W')}/><path d="M38 30v-8a6 6 0 0 1 6-6h12a6 6 0 0 1 6 6v8" ${nf}/><path d="M44 46h12v8h8v12h-8v8H44v-8h-8V54h8Z" ${f('R')}/>`),
+    homework: I(`<rect x="16" y="10" width="54" height="76" rx="4" ${f('W')}/><path d="M26 28h34M26 40h34M26 52h22" ${nf}/><g transform="rotate(-40 70 64)"><rect x="54" y="58" width="36" height="12" rx="2" ${f('Y')}/><path d="M90 58l12 6-12 6Z" ${f('S')}/></g>`),
+    tidy: I(`<circle cx="36" cy="40" r="12" ${f('R')}/><rect x="50" y="24" width="22" height="22" rx="2" ${f('Y')}/><path d="M14 46h72l-6 40H20Z" ${f('C')}/><path d="M36 62h28" ${nf}/>`),
+    wait: I(`<path d="M28 12h44M28 88h44" ${nf}/><path d="M34 14c0 20 32 26 32 36s-32 16-32 36h32c0-20-32-26-32-36s32-16 32-36Z" ${f('W')}/><path d="M42 30h16l-8 14Z" ${f('Y')}/><path d="M38 84c4-10 20-10 24 0Z" ${f('Y')}/>`),
+    quiet: I(`<path d="M14 40h16l20-16v52L30 60H14Z" ${f('G')}/><path d="M62 42a12 12 0 0 1 0 16" ${nf}/>`),
+    calm: I(`<path d="M26 50V26a10 10 0 0 1 10-10h28a10 10 0 0 1 10 10v24" ${f('P')}/><rect x="30" y="52" width="40" height="12" rx="4" ${f('W')}/><path d="M12 46a8 8 0 0 1 16 0v18h44V46a8 8 0 0 1 16 0v30H12Z" ${f('P')}/><path d="M20 76v8M80 76v8" ${nf}/><circle cx="50" cy="34" r="6" ${f('Y')}/>`),
+    help: I(`<path d="M36 88V56L26 44a5 5 0 0 1 8-7l6 7V22a5 5 0 0 1 10 0v22V16a5 5 0 0 1 10 0v28V22a5 5 0 0 1 10 0v26V34a5 5 0 0 1 10 0v26c0 16-8 28-22 28Z" ${f('S')}/>`),
+    done: I(`<circle cx="50" cy="50" r="38" ${f('G')}/><path d="M32 52l12 12 24-26" stroke-width="7" ${nf}/>`),
+    stop: I(`<path d="M34 10h32l24 24v32L66 90H34L10 66V34Z" ${f('R')}/><text x="50" y="59" text-anchor="middle" font-family="DM Sans,Arial,sans-serif" font-weight="700" font-size="22" fill="#fff" stroke="none">STOP</text>`),
+    home: I(`<path d="M10 48L50 16l40 32" ${nf}/><path d="M20 40v46h60V40L50 16Z" ${f('C')}/><rect x="42" y="60" width="16" height="26" ${f('W')}/><rect x="26" y="50" width="12" height="12" ${f('W')}/><rect x="62" y="50" width="12" height="12" ${f('W')}/>`),
+    walk: I(`<g transform="rotate(-14 34 60)"><ellipse cx="34" cy="66" rx="11" ry="17" ${f('C')}/><circle cx="34" cy="40" r="4" ${f('C')}/><circle cx="26" cy="43" r="3.5" ${f('C')}/><circle cx="42" cy="43" r="3.5" ${f('C')}/></g><g transform="rotate(14 66 40)"><ellipse cx="66" cy="44" rx="11" ry="17" ${f('C')}/><circle cx="66" cy="18" r="4" ${f('C')}/><circle cx="58" cy="21" r="3.5" ${f('C')}/><circle cx="74" cy="21" r="3.5" ${f('C')}/></g>`),
+    appointment: I(`<rect x="14" y="20" width="72" height="66" rx="7" ${f('W')}/><path d="M14 27a7 7 0 0 1 7-7h58a7 7 0 0 1 7 7v11H14Z" ${f('R')}/><path d="M32 12v14M68 12v14" ${nf}/><path d="M38 62l8 8 16-18" stroke-width="5" ${nf}/>`),
+    friends: I(person(32, 34, 1.15, 'G') + person(68, 34, 1.15, 'C', 'Y')),
+    family: I(person(26, 30, 1.1, 'G') + person(74, 30, 1.1, 'P', 'Cd') + person(50, 52, .8, 'Y', 'H')),
+    teacher: I(`<rect x="44" y="14" width="46" height="34" rx="3" ${f('Gd')}/><path d="M52 26h20M52 36h28" stroke="#fff" ${nf}/>` + person(28, 38, 1.1, 'C', 'Cd')),
+    therapy: I(person(30, 36, 1.05, 'G') + `<path d="M56 18h30a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H70l-10 8v-8h-4a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6Z" ${f('W')}/><path d="M62 30h20M62 38h12" ${nf}/>`),
+    clock: I(`<circle cx="50" cy="50" r="38" ${f('W')}/><path d="M50 26v24l16 10" stroke-width="5" ${nf}/><circle cx="50" cy="50" r="3" ${f('N')}/>`),
+    swing: I(`<path d="M14 88L26 12h48l12 76M26 12" ${nf}/><path d="M42 12v46M58 12v46" ${nf}/><rect x="36" y="58" width="28" height="8" rx="3" ${f('C')}/>`),
+    bike: I(`<circle cx="26" cy="64" r="16" ${f('W')}/><circle cx="74" cy="64" r="16" ${f('W')}/><path d="M26 64l16-26h26l6 26M42 38l12 26h20M36 30h12M66 38l-2-10h8" ${nf}/>`),
+    swim: I(`<circle cx="62" cy="30" r="10" ${f('S')}/><path d="M18 50c10-8 26-10 40-4l16 4" stroke="${K.Cd}" stroke-width="8" ${nf}/><path d="M8 66c8-6 14 6 22 0s14 6 22 0 14 6 22 0 14 6 18 2M8 80c8-6 14 6 22 0s14 6 22 0 14 6 22 0 14 6 18 2" stroke="${K.B}" stroke-width="4" ${nf}/>`),
+    medicine: I(`<rect x="28" y="30" width="44" height="58" rx="8" ${f('W')}/><rect x="32" y="14" width="36" height="16" rx="3" ${f('Gd')}/><rect x="28" y="46" width="44" height="22" ${f('B')}/><path d="M44 57h12M50 51v12" ${nf}/>`),
+    haircut: I(`<circle cx="30" cy="70" r="12" ${f('W')}/><circle cx="70" cy="70" r="12" ${f('W')}/><path d="M38 61L74 14M62 61L26 14" stroke-width="5" ${nf}/><circle cx="50" cy="40" r="3" ${f('N')}/>`),
+  };
+
+  // ---- batch 2 ----
+  const cloud = (dy, c) => `<path transform="translate(0 ${dy})" d="M28 70a16 16 0 0 1 2-32 22 22 0 0 1 40-4 18 18 0 0 1 2 36Z" ${f(c || 'W')}/>`;
+  const bub = (c, t, fs) => `<path d="M14 18h72a6 6 0 0 1 6 6v40a6 6 0 0 1-6 6H44L28 84V70H14a6 6 0 0 1-6-6V24a6 6 0 0 1 6-6Z" ${f(c)}/><text x="50" y="${52 + (fs ? 0 : 2)}" text-anchor="middle" font-family="DM Sans,Arial,sans-serif" font-weight="700" font-size="${fs || 26}" fill="${K.N}" stroke="none">${t}</text>`;
+  const longHair = (x, y, s, body, hair) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-14 -2c-4 14-2 26 2 30h24c4-4 6-16 2-30Z" ${f(hair)}/><path d="M-16 50v-20a16 16 0 0 1 32 0v20Z" ${f(body)}/><circle cx="0" cy="0" r="12" ${f('S')}/><path d="M-12 -2a12 12 0 0 1 24 0c-6-4-16-6-24 0Z" ${f(hair)}/></g>`;
+  const txt = (x, y, t, s) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="DM Sans,Arial,sans-serif" font-weight="700" font-size="${s}" fill="${K.N}" stroke="none">${t}</text>`;
+  Object.assign(ICONS, {
+    sunny: I(`<circle cx="50" cy="50" r="20" ${f('Y')}/><path d="M50 12v12M50 76v12M12 50h12M76 50h12M23 23l8 8M69 69l8 8M77 23l-8 8M31 69l-8 8" ${nf}/>`),
+    cloudy: I(`<circle cx="64" cy="34" r="16" ${f('Y')}/>` + cloud(4)),
+    rainy: I(cloud(-14) + `<path d="M34 70l-4 10M50 70l-4 10M66 70l-4 10" stroke="${K.B}" stroke-width="4.5" ${nf}/>`),
+    snowy: I(cloud(-14) + `<path d="M32 70v12M26 76h12M50 72v12M44 78h12M68 70v12M62 76h12" stroke="${K.B}" ${nf}/>`),
+    windy: I(`<path d="M10 36h50a10 10 0 1 0-10-10M10 52h66a10 10 0 1 1-10 10M10 70h36" stroke-width="5" ${nf}/>`),
+    coat: I(`<path d="M36 14L18 24l-6 50h14v14h48V74h14l-6-50-18-10-14 14Z" ${f('Cd')}/><path d="M50 28v60M26 74V44M74 74V44" ${nf}/><circle cx="56" cy="44" r="2.5" ${f('N')}/><circle cx="56" cy="60" r="2.5" ${f('N')}/>`),
+    hat: I(`<circle cx="50" cy="24" r="8" ${f('W')}/><path d="M22 66a28 34 0 0 1 56 0Z" ${f('R')}/><rect x="18" y="62" width="64" height="16" rx="6" ${f('W')}/>`),
+    socks: I(`<path d="M34 10h24v44l18 14a10 10 0 0 1-8 18L38 72a8 8 0 0 1-4-7Z" ${f('G')}/><path d="M34 22h24" ${nf}/>`),
+    pants: I(`<path d="M26 12h48l6 76H58l-8-50-8 50H20Z" ${f('B')}/><path d="M26 22h48" ${nf}/>`),
+    flush: I(`<rect x="20" y="12" width="60" height="32" rx="6" ${f('W')}/><circle cx="64" cy="28" r="6" ${f('G')}/><path d="M66 70a18 14 0 1 1-12-14" stroke="${K.B}" stroke-width="5" ${nf}/><path d="M48 50l8 6-8 6" stroke="${K.B}" stroke-width="5" ${nf}/>`),
+    soap: I(`<circle cx="40" cy="30" r="9" ${f('Bl')}/><circle cx="60" cy="20" r="6" ${f('Bl')}/><circle cx="70" cy="36" r="5" ${f('Bl')}/><rect x="16" y="46" width="68" height="34" rx="14" ${f('P')}/>`),
+    towel: I(`<path d="M12 20h76" stroke-width="5" ${nf}/><path d="M26 20h48v64H26Z" ${f('B')}/><path d="M26 68h48M26 75h48" ${nf}/>`),
+    hurt: I(`<g transform="rotate(-35 50 50)"><rect x="8" y="36" width="84" height="28" rx="14" ${f('S')}/><rect x="36" y="36" width="28" height="28" ${f('C')}/><circle cx="44" cy="45" r="1.5" ${f('N')}/><circle cx="56" cy="45" r="1.5" ${f('N')}/><circle cx="44" cy="55" r="1.5" ${f('N')}/><circle cx="56" cy="55" r="1.5" ${f('N')}/></g>`),
+    headphones: I(`<path d="M20 62V50a30 30 0 0 1 60 0v12" stroke-width="5" ${nf}/><rect x="12" y="54" width="18" height="32" rx="7" ${f('G')}/><rect x="70" y="54" width="18" height="32" rx="7" ${f('G')}/>`),
+    circle: I(`<ellipse cx="50" cy="72" rx="42" ry="16" ${f('C')}/>` + person(24, 38, .7, 'G') + person(50, 30, .7, 'Y', 'Cd') + person(76, 38, .7, 'P')),
+    art: I(`<path d="M50 14C26 14 10 30 10 50s16 36 34 36c8 0 8-8 4-12s0-10 6-10h12c12 0 24-8 24-22S74 14 50 14Z" ${f('Sd')}/><circle cx="32" cy="42" r="6" ${f('R')}/><circle cx="46" cy="28" r="6" ${f('Y')}/><circle cx="64" cy="30" r="6" ${f('B')}/><circle cx="74" cy="46" r="6" ${f('G')}/>`),
+    computer: I(`<rect x="20" y="20" width="60" height="42" rx="4" ${f('Gd')}/><rect x="26" y="26" width="48" height="30" ${f('W')}/><path d="M10 70h80l-6 10H16Z" ${f('Sd')}/>`),
+    lunchbox: I(`<path d="M38 36v-8a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v8" ${nf}/><rect x="14" y="36" width="72" height="46" rx="8" ${f('G')}/><path d="M14 52h72" ${nf}/><rect x="44" y="47" width="12" height="10" rx="2" ${f('Y')}/>`),
+    lineup: I(person(20, 34, .82, 'G') + person(50, 34, .82, 'C', 'Y') + person(80, 34, .82, 'P', 'Cd')),
+    sitdown: I(`<rect x="28" y="10" width="44" height="40" rx="6" ${f('Cd')}/><rect x="22" y="50" width="56" height="12" rx="4" ${f('C')}/><path d="M30 62v26M70 62v26" stroke-width="5" ${nf}/>`),
+    listen: I(`<path d="M30 42c0-16 10-26 22-26s22 10 22 26c0 12-10 16-12 24s-4 16-14 16-12-8-12-12" ${f('S')}/><path d="M42 44c0-8 4-12 10-12s10 4 10 10-6 8-8 14" ${nf}/><path d="M82 34a16 16 0 0 1 0 20M88 26a26 26 0 0 1 0 36" ${nf}/>`),
+    look: I(`<path d="M8 50c12-20 28-28 42-28s30 8 42 28c-12 20-28 28-42 28S20 70 8 50Z" ${f('W')}/><circle cx="50" cy="50" r="15" ${f('B')}/><circle cx="50" cy="50" r="6" ${f('N')}/>`),
+    numbers: I(`<rect x="8" y="34" width="26" height="30" rx="4" ${f('Y')}/><rect x="37" y="34" width="26" height="30" rx="4" ${f('G')}/><rect x="66" y="34" width="26" height="30" rx="4" ${f('C')}/>` + txt(21, 57, '1', 22) + txt(50, 57, '2', 22) + txt(79, 57, '3', 22)),
+    library: I(`<rect x="16" y="66" width="68" height="16" rx="3" ${f('G')}/><rect x="22" y="48" width="58" height="18" rx="3" ${f('C')}/><rect x="14" y="30" width="62" height="18" rx="3" ${f('B')}/><rect x="24" y="14" width="50" height="16" rx="3" ${f('Y')}/>`),
+    gym: I(`<path d="M60 86l12-52 12 52Z" ${f('R')}/><path d="M54 86h36M64 64h16" ${nf}/><circle cx="30" cy="64" r="20" ${f('C')}/><path d="M10 64h40M30 44c-8 10-8 30 0 40" ${nf}/>`),
+    yes: I(bub('G', 'YES')), no: I(bub('R', 'NO')), more: I(bub('Y', 'MORE', 22)),
+    pause: I(`<circle cx="50" cy="50" r="38" ${f('B')}/><rect x="36" y="32" width="9" height="36" rx="3" ${f('W')}/><rect x="55" y="32" width="9" height="36" rx="3" ${f('W')}/>`),
+    myturn: I(person(46, 40, 1.2, 'G') + `<path d="M78 10l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" ${f('Y')}/>`),
+    yourturn: I(person(64, 40, 1.2, 'C', 'Y') + `<path d="M8 60h26M24 50l10 10-10 10" stroke-width="5" ${nf}/>`),
+    hungry: I(`<path d="M12 46h76a38 34 0 0 1-76 0Z" ${f('W')}/><path d="M30 86h40" ${nf}/>` + txt(50, 36, '?', 34)),
+    thirsty: I(`<path d="M30 30h40l-6 58H36Z" ${f('W')}/>` + txt(50, 70, '?', 32)),
+    teddy: I(`<circle cx="30" cy="22" r="9" ${f('Cd')}/><circle cx="70" cy="22" r="9" ${f('Cd')}/><ellipse cx="50" cy="70" rx="24" ry="20" ${f('C')}/><circle cx="50" cy="36" r="20" ${f('C')}/><ellipse cx="50" cy="42" rx="8" ry="6" ${f('Sd')}/><circle cx="43" cy="32" r="2.5" ${f('N')}/><circle cx="57" cy="32" r="2.5" ${f('N')}/><circle cx="50" cy="40" r="2" ${f('N')}/>`),
+    train: I(`<rect x="44" y="24" width="30" height="40" rx="3" ${f('G')}/><rect x="12" y="40" width="34" height="24" rx="3" ${f('R')}/><rect x="18" y="26" width="10" height="14" ${f('N')}/><rect x="50" y="30" width="18" height="14" rx="2" ${f('W')}/><circle cx="24" cy="72" r="8" ${f('N')}/><circle cx="62" cy="72" r="8" ${f('N')}/><path d="M74 60l14 12" ${nf}/>`),
+    bubbles: I(`<circle cx="26" cy="72" r="12" ${nf}/><path d="M34 80l12 12" stroke-width="5" ${nf}/><circle cx="52" cy="40" r="14" ${f('Bl')}/><circle cx="76" cy="24" r="9" ${f('Bl')}/><circle cx="78" cy="56" r="7" ${f('Bl')}/>`),
+    playdough: I(`<ellipse cx="34" cy="76" rx="22" ry="8" ${f('G')}/><path d="M12 76V54h44v22" ${f('G')}/><ellipse cx="34" cy="54" rx="22" ry="8" ${f('R')}/><path d="M60 44c0-12 26-12 26 0s-6 14-13 14-13-2-13-14Z" ${f('P')}/>`),
+    sandbox: I(`<path d="M22 40h48l-6 44H28Z" ${f('R')}/><path d="M26 40c0-20 40-20 40 0" ${nf}/><path d="M80 20v42" stroke-width="5" ${nf}/><path d="M72 62h16l-2 14a6 6 0 0 1-12 0Z" ${f('Y')}/><path d="M8 88h84" ${nf}/>`),
+    kite: I(`<path d="M50 8l26 30-26 32-26-32Z" ${f('R')}/><path d="M50 8v62M24 38h52" ${nf}/><path d="M50 70c-6 6 6 10 0 16s4 8 0 10" ${nf}/>`),
+    park: I(`<circle cx="70" cy="34" r="20" ${f('G')}/><rect x="66" y="50" width="8" height="34" ${f('Cd')}/><rect x="10" y="56" width="46" height="8" rx="2" ${f('C')}/><rect x="10" y="44" width="46" height="8" rx="2" ${f('C')}/><path d="M16 64v20M50 64v20M8 86h84" ${nf}/>`),
+    dentist: I(`<path d="M32 14c-12 0-20 10-18 24 2 12 6 18 8 30 2 12 6 20 10 20s6-14 8-22c1-4 4-6 10-6s9 2 10 6c2 8 4 22 8 22s8-8 10-20c2-12 6-18 8-30 2-14-6-24-18-24-8 0-12 4-18 4s-10-4-18-4Z" ${f('W')}/><path d="M66 28c4 2 6 6 6 10" ${nf}/>`),
+    birthday: I(`<rect x="14" y="56" width="72" height="30" rx="4" ${f('C')}/><rect x="20" y="38" width="60" height="20" rx="4" ${f('Sd')}/><path d="M20 48c8 6 12-4 20 2s12-4 20 2 12-4 20 0" stroke="${K.R}" ${nf}/><path d="M36 38V26M50 38V24M64 38V26" ${nf}/><path d="M36 22c-3-4 0-8 0-8s3 4 0 8ZM50 20c-3-4 0-8 0-8s3 4 0 8ZM64 22c-3-4 0-8 0-8s3 4 0 8Z" ${f('Y')}/>`),
+    plane: I(`<path d="M50 8c5 0 7 6 7 14v16l32 18v9l-32-8v16l10 8v7l-17-5-17 5v-7l10-8V57l-32 8v-9l32-18V22c0-8 2-14 7-14Z" ${f('B')}/>`),
+    beach: I(`<path d="M50 46v40" stroke-width="4" ${nf}/><path d="M14 46a36 30 0 0 1 72 0c-6-4-12-4-18 0-6-4-12-4-18 0-6-4-12-4-18 0-6-4-12-4-18 0Z" ${f('R')}/><path d="M6 88c20-10 68-10 88 0Z" ${f('Y')}/>`),
+    grandparent: I(person(50, 38, 1.25, 'P', '#C9C4BC') + `<circle cx="45" cy="38" r="4.5" fill="none" stroke-width="2.2"/><circle cx="55" cy="38" r="4.5" fill="none" stroke-width="2.2"/>`),
+    mom: I(longHair(50, 38, 1.3, 'R', 'Cd')), dad: I(person(50, 38, 1.3, 'B')),
+    baby: I(`<g transform="translate(50 44) scale(1.5)"><path d="M-12 30v-12a12 12 0 0 1 24 0v12Z" ${f('Y')}/><circle cx="0" cy="0" r="13" ${f('S')}/><path d="M0 -13c-3 4 0 7 3 5" ${nf}/></g>`),
+    dog: I(`<ellipse cx="22" cy="44" rx="10" ry="20" ${f('Cd')}/><ellipse cx="78" cy="44" rx="10" ry="20" ${f('Cd')}/><circle cx="50" cy="48" r="28" ${f('C')}/><ellipse cx="50" cy="62" rx="12" ry="9" ${f('Sd')}/><circle cx="40" cy="42" r="3.5" ${f('N')}/><circle cx="60" cy="42" r="3.5" ${f('N')}/><ellipse cx="50" cy="56" rx="5" ry="3.5" ${f('N')}/>`),
+    cat: I(`<path d="M24 44L22 14l20 14M76 44l2-30-20 14" ${f('Sd')}/><circle cx="50" cy="52" r="28" ${f('Sd')}/><circle cx="40" cy="48" r="3.5" ${f('N')}/><circle cx="60" cy="48" r="3.5" ${f('N')}/><path d="M46 58l4 3 4-3M14 56h18M14 64l18-3M86 56H68M86 64l-18-3" ${nf}/>`),
+    laundry: I(`<circle cx="36" cy="30" r="10" ${f('B')}/><path d="M48 22l14-6 12 8-6 10" ${f('G')}/><path d="M14 38h72l-8 48H22Z" ${f('C')}/><path d="M24 50h52M26 62h48M28 74h44" ${nf}/>`),
+    feedpet: I(`<path d="M14 56h72l-6 24H20Z" ${f('R')}/><path d="M20 56c4-12 56-12 60 0" ${f('Cd')}/><text x="50" y="74" text-anchor="middle" font-family="DM Sans,Arial,sans-serif" font-weight="700" font-size="12" fill="#fff" stroke="none">PET</text><path d="M40 22c0-6 8-6 8 0s-8 6-8 0ZM54 22c0-6 8-6 8 0s-8 6-8 0ZM44 34c4-4 10-4 14 0" ${f('C')}/>`),
+    water: I(`<path d="M24 46h44v34a6 6 0 0 1-6 6H30a6 6 0 0 1-6-6Z" ${f('G')}/><path d="M68 54l20-16" stroke-width="5" ${nf}/><path d="M24 54c-14-2-14 22 0 20" ${nf}/><path d="M84 46v4M90 50v6M78 50v8" stroke="${K.B}" stroke-width="4" ${nf}/><path d="M30 28c0-8 6-12 14-12" stroke="${K.Gd}" stroke-width="5" ${nf}/>`),
+    dishes: I(`<ellipse cx="50" cy="74" rx="38" ry="10" ${f('W')}/><ellipse cx="50" cy="64" rx="34" ry="9" ${f('W')}/><ellipse cx="50" cy="54" rx="30" ry="8" ${f('W')}/><circle cx="30" cy="34" r="8" ${f('Bl')}/><circle cx="48" cy="26" r="6" ${f('Bl')}/><circle cx="64" cy="34" r="7" ${f('Bl')}/>`),
+    banana: I(`<path d="M20 30c4 34 34 52 64 40-4 10-20 18-34 16C26 82 10 56 14 30Z" ${f('Y')}/><path d="M14 30l2-10 6 2-2 8" ${f('H')}/>`),
+    carrot: I(`<path d="M30 34l40 4-30 50c-6-2-12-38-10-54Z" ${f('#E49A62')}/><path d="M46 34c-6-14 2-22 6-24M54 36c2-14 14-18 22-16M50 34c0-10 0-20 0-24" stroke="${K.Gd}" stroke-width="5" ${nf}/><path d="M40 52h10M38 66h8" ${nf}/>`),
+    milk: I(`<path d="M30 30l10-16h20l10 16v56H30Z" ${f('W')}/><path d="M30 30h40" ${nf}/><rect x="30" y="46" width="40" height="24" ${f('B')}/>` + txt(50, 63, 'MILK', 12)),
+    pasta: I(`<path d="M12 50h76a38 34 0 0 1-76 0Z" ${f('W')}/><path d="M22 50c4-12 8 0 12-8s8 4 12-6 8 6 12-4 8 6 12-2 6 6 8 8" stroke="${K.Y}" stroke-width="5" ${nf}/><circle cx="40" cy="44" r="6" ${f('R')}/><circle cx="62" cy="44" r="5" ${f('R')}/><path d="M30 86h40" ${nf}/>`),
+    bottle: I(`<rect x="40" y="8" width="20" height="12" rx="3" ${f('Gd')}/><path d="M36 20h28v8l4 6v50a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6V34l4-6Z" ${f('Bl')}/><path d="M32 50h36" ${nf}/>`),
+    cookie: I(`<circle cx="50" cy="50" r="34" ${f('C')}/><circle cx="38" cy="38" r="4" ${f('H')}/><circle cx="60" cy="34" r="4" ${f('H')}/><circle cx="62" cy="60" r="4" ${f('H')}/><circle cx="40" cy="62" r="4" ${f('H')}/><circle cx="50" cy="50" r="3" ${f('H')}/>`),
+  });
+
+  // feelings: one face recipe, emotion = eyes + brows + mouth + tint
+  const FACE = {
+    happy: ['#F2D38B', 'dot', '', 'M34 60c8 12 24 12 32 0'],
+    sad: ['#A9C6D6', 'dot', 'M30 34l10 3M70 34l-10 3', 'M36 70c8-9 20-9 28 0'],
+    angry: ['#E3A08F', 'dot', 'M30 32l12 6M70 32l-12 6', 'M36 70c8-7 20-7 28 0'],
+    scared: ['#C9BEDB', 'big', 'M30 30l10-4M70 30l-10-4', 'oval'],
+    tired: ['#D8D0C0', 'shut', '', 'M42 68h16'],
+    calm: ['#B9D1B4', 'shut', '', 'M38 62c6 6 18 6 24 0'],
+    surprised: ['#F3C9A5', 'big', 'M30 28c4-4 8-4 12 0M58 28c4-4 8-4 12 0', 'O'],
+    worried: ['#DED3A6', 'dot', 'M30 38l10-5M70 38l-10-5', 'M36 68c5-4 9 4 14 0s9 4 14 0'],
+    excited: ['#F0CE7E', 'star', '', 'D'],
+    frustrated: ['#E0B08F', 'shut2', 'M30 32l12 5M70 32l-12 5', 'M36 66h28'],
+    sick: ['#C5D9A5', 'shut', '', 'M38 68c4-4 8 4 12 0s8 4 12 0'],
+    proud: ['#E8C58A', 'shut', 'M30 32c4-3 8-3 12 0M58 32c4-3 8-3 12 0', 'M34 60c8 12 24 12 32 0'],
+    loved: ['#E9B7AE', 'heart', '', 'M34 60c8 12 24 12 32 0'],
+    bored: ['#D3D6CC', 'half', '', 'M40 66h20'],
+  };
+  function face(k) {
+    const [t, e, br, m] = FACE[k]; let s = `<circle cx="50" cy="50" r="40" fill="${t}"/>`;
+    if (e === 'dot') s += `<circle cx="37" cy="44" r="4.5" fill="${K.N}"/><circle cx="63" cy="44" r="4.5" fill="${K.N}"/>`;
+    if (e === 'big') s += `<circle cx="37" cy="42" r="8" fill="#fff"/><circle cx="63" cy="42" r="8" fill="#fff"/><circle cx="37" cy="43" r="3.5" fill="${K.N}"/><circle cx="63" cy="43" r="3.5" fill="${K.N}"/>`;
+    if (e === 'shut') s += `<path d="M30 46c4-5 10-5 14 0M56 46c4-5 10-5 14 0" fill="none"/>`;
+    if (e === 'shut2') s += `<path d="M30 44l12 3M70 44l-12 3" fill="none"/>`;
+    if (e === 'half') s += `<path d="M30 44h14M56 44h14" fill="none"/><circle cx="37" cy="47" r="3" fill="${K.N}"/><circle cx="63" cy="47" r="3" fill="${K.N}"/>`;
+    if (e === 'star') s += `<path d="M37 34l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="${K.N}" stroke-width="1.5"/><path d="M63 34l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="${K.N}" stroke-width="1.5"/>`;
+    if (e === 'heart') s += `<path d="M37 50l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5Z" fill="${K.R}" stroke-width="2"/><path d="M63 50l-7-7a4 4 0 0 1 7-5 4 4 0 0 1 7 5Z" fill="${K.R}" stroke-width="2"/>`;
+    if (br) s += `<path d="${br}" fill="none"/>`;
+    if (m === 'oval') s += `<ellipse cx="50" cy="68" rx="7" ry="9" fill="${K.N}"/>`;
+    else if (m === 'O') s += `<circle cx="50" cy="68" r="8" fill="${K.N}"/>`;
+    else if (m === 'D') s += `<path d="M32 58h36c0 16-36 16-36 0Z" fill="#fff"/>`;
+    else s += `<path d="${m}" fill="none"/>`;
+    if (k === 'sick') s += `<path d="M76 30c-3 5-3 8 0 8s3-3 0-8Z" fill="${K.B}" stroke-width="2"/>`;
+    if (k === 'tired') s += `<path d="M70 18h8l-8 8h8" fill="none" stroke-width="2.5"/>`;
+    return I(`<circle cx="50" cy="50" r="40" fill="none"/>` + s + `<circle cx="50" cy="50" r="40" fill="none"/>`);
+  }
+  Object.keys(FACE).forEach(k => ICONS['f_' + k] = face(k));
+
+  // card list: [key, label, category]
+  const CATS = {
+    morning: ['Morning', '#E2B65C'], selfcare: ['Self-care', '#7FA3B5'], food: ['Food', '#C98763'], school: ['School', '#6E8F6B'],
+    play: ['Play', '#B58FB0'], places: ['People & places', '#A5694A'], home: ['Home & chores', '#8F9A5B'], talk: ['Communication', '#4F948C'], behaviour: ['Calm & rules', '#5E7A8A'], feelings: ['Feelings', '#C7787A'],
+  };
+  const CARDS = [
+    ['wake', 'Wake up', 'morning'], ['toilet', 'Toilet', 'selfcare'], ['washhands', 'Wash hands', 'selfcare'], ['teeth', 'Brush teeth', 'selfcare'],
+    ['dress', 'Get dressed', 'morning'], ['hair', 'Brush hair', 'selfcare'], ['shoes', 'Shoes on', 'morning'], ['backpack', 'Backpack', 'school'],
+    ['breakfast', 'Breakfast', 'food'], ['lunch', 'Lunch', 'food'], ['dinner', 'Dinner', 'food'], ['snack', 'Snack', 'food'], ['drink', 'Drink', 'food'], ['eat', 'Eat', 'food'],
+    ['bus', 'Bus', 'school'], ['school', 'School', 'school'], ['teacher', 'Teacher', 'school'], ['homework', 'Homework', 'school'], ['read', 'Read', 'school'], ['draw', 'Draw', 'play'],
+    ['play', 'Play', 'play'], ['outside', 'Outside', 'play'], ['ball', 'Ball', 'play'], ['swing', 'Playground', 'play'], ['bike', 'Bike', 'play'], ['swim', 'Swim', 'play'],
+    ['screen', 'Tablet', 'play'], ['tv', 'TV', 'play'], ['music', 'Music', 'play'], ['tidy', 'Tidy up', 'home'],
+    ['bath', 'Bath', 'selfcare'], ['shower', 'Shower', 'selfcare'], ['pajamas', 'Pajamas', 'selfcare'], ['bedtime', 'Bedtime', 'selfcare'], ['sleep', 'Sleep', 'selfcare'], ['medicine', 'Medicine', 'selfcare'],
+    ['car', 'Car', 'places'], ['shop', 'Shop', 'places'], ['doctor', 'Doctor', 'places'], ['haircut', 'Haircut', 'places'], ['appointment', 'Appointment', 'places'], ['therapy', 'Therapy', 'places'],
+    ['home', 'Home', 'places'], ['walk', 'Walk', 'places'], ['friends', 'Friends', 'places'], ['family', 'Family', 'places'],
+    ['wait', 'Wait', 'behaviour'], ['quiet', 'Quiet voice', 'behaviour'], ['calm', 'Calm corner', 'behaviour'], ['help', 'Ask for help', 'behaviour'], ['stop', 'Stop', 'behaviour'], ['clock', 'Time', 'behaviour'], ['done', 'All done', 'behaviour'],
+    ['sunny', 'Sunny', 'morning'], ['cloudy', 'Cloudy', 'morning'], ['rainy', 'Rainy', 'morning'], ['snowy', 'Snowy', 'morning'], ['windy', 'Windy', 'morning'],
+    ['coat', 'Coat', 'morning'], ['hat', 'Hat', 'morning'], ['socks', 'Socks', 'morning'], ['pants', 'Pants', 'morning'],
+    ['flush', 'Flush', 'selfcare'], ['soap', 'Soap', 'selfcare'], ['towel', 'Dry hands', 'selfcare'],
+    ['banana', 'Fruit', 'food'], ['carrot', 'Vegetables', 'food'], ['milk', 'Milk', 'food'], ['pasta', 'Pasta', 'food'], ['bottle', 'Water bottle', 'food'], ['cookie', 'Treat', 'food'],
+    ['circle', 'Circle time', 'school'], ['art', 'Art', 'school'], ['computer', 'Computer', 'school'], ['lunchbox', 'Lunchbox', 'school'], ['lineup', 'Line up', 'school'],
+    ['sitdown', 'Sit down', 'school'], ['listen', 'Listen', 'school'], ['look', 'Look', 'school'], ['numbers', 'Math', 'school'], ['library', 'Library', 'school'], ['gym', 'Gym', 'school'],
+    ['teddy', 'Teddy', 'play'], ['train', 'Train', 'play'], ['bubbles', 'Bubbles', 'play'], ['playdough', 'Play dough', 'play'], ['sandbox', 'Sandbox', 'play'], ['kite', 'Kite', 'play'],
+    ['park', 'Park', 'places'], ['dentist', 'Dentist', 'places'], ['birthday', 'Party', 'places'], ['plane', 'Trip', 'places'], ['beach', 'Beach', 'places'],
+    ['mom', 'Mom', 'places'], ['dad', 'Dad', 'places'], ['baby', 'Baby', 'places'], ['grandparent', 'Grandparent', 'places'], ['dog', 'Dog', 'places'], ['cat', 'Cat', 'places'],
+    ['laundry', 'Laundry', 'home'], ['feedpet', 'Feed pet', 'home'], ['water', 'Water plants', 'home'], ['dishes', 'Dishes', 'home'],
+    ['yes', 'Yes', 'talk'], ['no', 'No', 'talk'], ['more', 'More', 'talk'], ['pause', 'Break', 'talk'], ['myturn', 'My turn', 'talk'], ['yourturn', 'Your turn', 'talk'],
+    ['hungry', 'Hungry', 'talk'], ['thirsty', 'Thirsty', 'talk'], ['hurt', 'Hurt', 'talk'], ['headphones', 'Too loud', 'talk'],
+    ...Object.keys(FACE).map(k => ['f_' + k, k[0].toUpperCase() + k.slice(1), 'feelings']),
+  ];
+
+  g.KIT = { K, ICONS, CARDS, CATS };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script><script>
+// Calm Steps visual schedule app. Needs KIT (kit.js). State in localStorage; ?demo=<view> = sample data, no saving.
+(function () {
+  const { ICONS, CARDS, CATS } = KIT;
+  const Q = new URLSearchParams(location.search), DEMO = Q.get('demo');
+  const KEY = 'calmsteps-app-v1';
+  const uid = () => Math.random().toString(36).slice(2, 9);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PRESETS = {
+    'Morning': ['wake', 'toilet', 'washhands', 'dress', 'breakfast', 'teeth', 'shoes', 'backpack'],
+    'After school': ['home', 'snack', 'washhands', 'homework', 'play', 'dinner'],
+    'Bedtime': ['bath', 'pajamas', 'teeth', 'read', 'bedtime', 'sleep'],
+    'Doctor visit': ['car', 'wait', 'doctor', 'f_calm', 'done', 'home'],
+    'Weekend': ['wake', 'breakfast', 'outside', 'lunch', 'play', 'family', 'dinner', 'bedtime'],
+  };
+  const mk = (n, ks) => ({ id: uid(), name: n, cards: ks.map(k => ({ k, done: false })) });
+  function fresh() {
+    return { routines: ['Morning', 'After school', 'Bedtime'].map(n => mk(n, PRESETS[n])), active: null, ft: { first: 'homework', then: 'play', fd: false },
+      tok: { reward: 'screen', goal: 5, n: 0 }, tm: { min: 5, then: 'play' }, custom: {}, set: { labels: true, one: false, sound: true }, view: 'today' };
+  }
+  let S = null;
+  if (!DEMO) try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { }
+  if (!S || !S.routines) S = fresh();
+  if (!S.active || !S.routines.find(r => r.id === S.active)) S.active = S.routines[0] && S.routines[0].id;
+  if (DEMO) { S.view = { picker: 'edit' }[DEMO] || DEMO; S.routines[0].cards.slice(0, 3).forEach(c => c.done = true); if (DEMO === 'token') S.tok.n = 3; if (DEMO === 'ft') S.ft.fd = false; }
+  const save = () => { if (DEMO) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast('Could not save. Storage may be full.'); } };
+  const cur = () => S.routines.find(r => r.id === S.active);
+
+  function info(k) {
+    if (k && k.startsWith('c_')) { const c = S.custom[k.slice(2)]; if (!c) return { label: 'Card', svg: '', col: '#ccc' };
+      return { label: c.label, svg: c.img ? `<img src="${c.img}" alt="">` : `<span class="txt">${esc(c.label)}</span>`, col: '#A5694A' }; }
+    const c = CARDS.find(x => x[0] === k); return c ? { label: c[1], svg: ICONS[k], col: CATS[c[2]][1] } : { label: '', svg: '', col: '#ccc' };
+  }
+  const card = (k, cls, attrs) => { const i = info(k); return `<button class="card ${cls || ''}" style="--cc:${i.col}" ${attrs || ''} aria-label="${esc(i.label)}"><span class="ic">${i.svg}</span>${S.set.labels ? `<span class="lb">${esc(i.label)}</span>` : ''}</button>`; };
+  const svgI = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const TABS = [['today', 'Today', svgI('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>')], ['ft', 'First–Then', svgI('<rect x="2" y="7" width="8" height="10" rx="2"/><rect x="14" y="7" width="8" height="10" rx="2"/><path d="M11 12h2"/>')],
+    ['token', 'Stars', svgI('<path d="M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.4l6.1-.8z"/>')], ['timer', 'Timer', svgI('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>')], ['edit', 'Edit', svgI('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>')]];
+  const $ = s => document.querySelector(s);
+
+  // ---------- views ----------
+  function vToday() {
+    const r = cur(); if (!r) return `<h1>My day</h1><p class="hint">No schedule yet.</p><button class="btn" data-act="tab" data-v="edit">Make a schedule</button>`;
+    const all = r.cards.map((c, i) => ({ ...c, i })), todo = all.filter(c => !c.done), done = all.filter(c => c.done);
+    const pct = r.cards.length ? Math.round(done.length / r.cards.length * 100) : 0;
+    let h = `<div class="top"><h1>${esc(r.name)}</h1><button class="btn ghost" data-act="reset">Start again</button></div>
+      <div class="chips">${S.routines.map(x => `<button class="chip ${x.id === S.active ? 'on' : ''}" data-act="pick-r" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+      <div class="prog"><span>${done.length} of ${r.cards.length} done</span><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+    if (!r.cards.length) return h + `<p class="hint">This schedule has no cards yet.</p><button class="btn" data-act="tab" data-v="edit">Add cards</button>`;
+    if (!todo.length) h += `<div class="celebrate">${card('done')}<b>All done!</b><p class="hint">Great job finishing every step.</p><button class="btn" data-act="reset">Start again</button></div>`;
+    else {
+      const now = todo[0], next = S.set.one ? todo.slice(1, 2) : todo.slice(1);
+      h += `<h2>Now</h2><div class="now">${card(now.k, '', `data-act="done" data-i="${now.i}"`)}<div class="say">${esc(info(now.k).label)}<small>Tap the card when it is finished.</small></div></div>`;
+      if (next.length) h += `<h2>${S.set.one ? 'Next' : 'Then'}</h2><div class="grid">${next.map(c => card(c.k, '', `data-act="done" data-i="${c.i}"`)).join('')}</div>`;
+    }
+    if (done.length) h += `<h2>Done</h2><div class="grid sm">${done.map(c => card(c.k, 'done', `data-act="undo" data-i="${c.i}"`)).join('')}</div><p class="hint">Tap a done card to move it back.</p>`;
+    return h;
+  }
+  function vEdit() {
+    const r = cur();
+    let h = `<h1>Edit schedules</h1><div class="chips">${S.routines.map(x => `<button class="chip ${x.id === S.active ? 'on' : ''}" data-act="pick-r" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-act="new-r">+ New</button></div>`;
+    if (r) {
+      h += `<label class="f" for="rname">Schedule name</label><input type="text" id="rname" value="${esc(r.name)}" maxlength="40">
+        <h2>Cards in order</h2><div class="list">${r.cards.map((c, i) => `<div class="it">${card(c.k)}<span class="nm">${esc(info(c.k).label)}</span>
+        <button class="ib" data-act="up" data-i="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button class="ib" data-act="down" data-i="${i}" aria-label="Move down" ${i < r.cards.length - 1 ? '' : 'disabled'}>↓</button><button class="ib" data-act="rm" data-i="${i}" aria-label="Remove">✕</button></div>`).join('') || '<p class="hint">No cards yet.</p>'}</div>
+        <div class="row" style="margin-top:12px"><button class="btn" data-act="add">+ Add cards</button><button class="btn ghost" data-act="del-r" id="delr">Delete schedule</button></div>`;
+    }
+    h += `<h2>Ready-made schedules</h2><div class="row">${Object.keys(PRESETS).map(n => `<button class="btn ghost" data-act="preset" data-n="${n}">+ ${n}</button>`).join('')}</div>
+      <h2>Settings</h2><div class="set">
+      <div class="row"><span>Show words under pictures</span><span class="seg"><button class="${S.set.labels ? 'on' : ''}" data-act="set" data-k="labels" data-v="1">On</button><button class="${S.set.labels ? '' : 'on'}" data-act="set" data-k="labels" data-v="0">Off</button></span></div>
+      <div class="row"><span>Show only Now and Next</span><span class="seg"><button class="${S.set.one ? 'on' : ''}" data-act="set" data-k="one" data-v="1">On</button><button class="${S.set.one ? '' : 'on'}" data-act="set" data-k="one" data-v="0">Off</button></span></div>
+      <div class="row"><span>Timer sound</span><span class="seg"><button class="${S.set.sound ? 'on' : ''}" data-act="set" data-k="sound" data-v="1">On</button><button class="${S.set.sound ? '' : 'on'}" data-act="set" data-k="sound" data-v="0">Off</button></span></div>
+      </div><p class="hint">Everything is saved on this device only. Nothing is sent anywhere.</p>`;
+    return h;
+  }
+  function vFT() {
+    const f = S.ft;
+    return `<h1>First – Then</h1><p class="hint">Tap a card to change it.</p><div class="ft">
+      <div class="col"><div class="lbl" style="background:#6E8F6B">First</div>${card(f.first, f.fd ? 'done' : '', 'data-act="ft-pick" data-w="first"')}</div><div class="arrow">→</div>
+      <div class="col"><div class="lbl" style="background:#B97A57">Then</div>${card(f.then, '', 'data-act="ft-pick" data-w="then"')}</div></div>
+      <div class="row" style="justify-content:center;margin-top:20px"><button class="btn" data-act="ft-done">${f.fd ? 'Undo' : 'First is done'}</button></div>
+      ${f.fd ? `<p class="msg" style="text-align:center;margin-top:16px">Well done! Now it is time for ${esc(info(f.then).label)}.</p>` : ''}`;
+  }
+  const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.8-4.8 4.6 1.2 6.5L12 17.3l-5.9 3.1 1.2-6.5L2.5 9.3l6.6-.8z" fill="#E2B65C" stroke="#B07226" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  function vToken() {
+    const t = S.tok, full = t.n >= t.goal;
+    return `<h1>Star board</h1><div class="row"><span class="hint" style="margin:0">Stars to earn:</span><span class="seg">${[3, 5, 10].map(g => `<button class="${t.goal === g ? 'on' : ''}" data-act="goal" data-v="${g}">${g}</button>`).join('')}</span></div>
+      <div class="now" style="margin-top:16px">${card(t.reward, '', 'data-act="tok-pick"')}<div class="say">I am working for ${esc(info(t.reward).label)}<small>Tap a star each time a step is done. Tap the card to change the reward.</small></div></div>
+      <div class="stars">${Array.from({ length: t.goal }, (_, i) => `<button class="star ${i < t.n ? 'on' : ''}" data-act="star" data-i="${i}" aria-label="Star ${i + 1}">${i < t.n ? STAR : ''}</button>`).join('')}</div>
+      ${full ? `<div class="celebrate"><b>You did it!</b><p class="hint">Time for ${esc(info(t.reward).label)}.</p><button class="btn" data-act="tok-reset">Start a new board</button></div>` : ''}`;
+  }
+  let T = { end: 0, left: S.tm.min * 60, run: false, iv: null, ac: null, over: false };
+  function vTimer() {
+    const tot = S.tm.min * 60, left = Math.max(0, Math.ceil(T.left)), frac = tot ? left / tot : 0, a = frac * 2 * Math.PI;
+    const x = 150 + 130 * Math.sin(a), y = 150 - 130 * Math.cos(a), big = frac > .5 ? 1 : 0;
+    const pie = frac >= .999 ? '<circle cx="150" cy="150" r="130" fill="#8BA888"/>' : frac <= 0 ? '' : `<path d="M150 150V20A130 130 0 ${big} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z" fill="#8BA888"/>`;
+    return `<h1>Timer</h1><div class="chips">${[1, 2, 3, 5, 10, 15, 20].map(m => `<button class="chip ${S.tm.min === m ? 'on' : ''}" data-act="tm-min" data-v="${m}">${m} min</button>`).join('')}</div>
+      <div class="tm"><div class="dial"><svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="140" fill="#fff" stroke="#D8D1C2" stroke-width="4"/>${pie}</svg><b id="tmtext">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</b></div>
+      <div class="row"><button class="btn" data-act="tm-go">${T.run ? 'Pause' : left < tot && left > 0 ? 'Continue' : 'Start'}</button><button class="btn ghost" data-act="tm-reset">Reset</button></div>
+      ${T.over ? `<p class="msg">Time is up! Next: ${esc(info(S.tm.then).label)}</p>` : ''}
+      <div style="width:min(200px,50vw)"><p class="hint" style="text-align:center">When time is up:</p>${card(S.tm.then, '', 'data-act="tm-pick"')}</div></div>`;
+  }
+  function render() {
+    const V = { today: vToday, edit: vEdit, ft: vFT, token: vToken, timer: vTimer }[S.view] || vToday;
+    $('#app').innerHTML = V();
+    $('#tabs').innerHTML = TABS.map(t => `<button class="${S.view === t[0] ? 'on' : ''}" data-act="tab" data-v="${t[0]}">${t[2]}${t[1]}</button>`).join('');
+    const n = $('#rname'); if (n) n.addEventListener('input', () => { const r = cur(); r.name = n.value || 'My schedule'; save(); });
+  }
+  // ---------- picker ----------
+  let pickCB = null, pickCat = 'all', pickQ = '';
+  function openPicker(cb, multi) {
+    pickCB = cb; pickQ = ''; pickCat = 'all'; const m = document.createElement('div'); m.className = 'modal'; m.id = 'modal'; m.dataset.multi = multi ? 1 : '';
+    m.innerHTML = `<div class="sheet" role="dialog" aria-label="Choose a card"><div class="top"><h1 style="margin:0">Choose a card</h1><button class="btn" data-act="close">Done</button></div>
+      <input type="search" id="pq" placeholder="Search cards" value="${esc(pickQ)}"><div class="chips" id="pcats"></div><div class="scroll" id="pgrid"></div></div>`;
+    document.body.appendChild(m); drawPicker();
+    $('#pq').addEventListener('input', e => { pickQ = e.target.value.toLowerCase(); drawPicker(true); });
+  }
+  function drawPicker(keepCats) {
+    if (!keepCats) $('#pcats').innerHTML = [['all', 'All'], ['mine', 'My cards'], ...Object.entries(CATS).map(([k, v]) => [k, v[0]])].map(c => `<button class="chip ${pickCat === c[0] ? 'on' : ''}" data-act="pcat" data-v="${c[0]}">${c[1]}</button>`).join('');
+    let list = pickCat === 'mine' ? [] : CARDS.filter(c => (pickCat === 'all' || c[2] === pickCat)).map(c => c[0]);
+    const mine = Object.keys(S.custom).map(id => 'c_' + id); if (pickCat === 'all' || pickCat === 'mine') list = mine.concat(list);
+    if (pickQ) list = list.filter(k => info(k).label.toLowerCase().includes(pickQ));
+    const own = pickCat === 'mine' || pickCat === 'all' ? `<div class="own"><b>Make my own card</b><input type="text" id="ownl" placeholder="Word for the card, e.g. Grandma's house" maxlength="30">
+      <div class="row"><label class="btn ghost" for="ownp" style="cursor:pointer">Add a photo</label><input type="file" id="ownp" accept="image/*" hidden><span class="hint" id="ownh">Optional</span><button class="btn" data-act="own-save">Save card</button></div></div>` : '';
+    $('#pgrid').innerHTML = own + `<div class="grid">${list.map(k => card(k, '', `data-act="pick" data-k="${k}"`)).join('') || '<p class="hint">No cards found.</p>'}</div>`;
+    const p = $('#ownp'); if (p) p.addEventListener('change', () => { $('#ownh').textContent = p.files[0] ? p.files[0].name : 'Optional'; });
+  }
+  function resizeImg(file) {
+    return new Promise((ok, no) => { const fr = new FileReader(); fr.onerror = no; fr.onload = () => { const im = new Image(); im.onerror = no; im.onload = () => {
+      const s = 320, c = document.createElement('canvas'), m = Math.min(im.width, im.height); c.width = c.height = s;
+      c.getContext('2d').drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, s, s); ok(c.toDataURL('image/jpeg', .8)); }; im.src = fr.result; }; fr.readAsDataURL(file); });
+  }
+  function toast(t) { const d = document.createElement('div'); d.className = 'msg'; d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--tab) + 24px);z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.15)'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+  // ---------- timer ----------
+  function tick() {
+    T.left = (T.end - Date.now()) / 1000;
+    if (T.left <= 0) { T.left = 0; T.run = false; T.over = true; clearInterval(T.iv); chime(); }
+    if (S.view === 'timer') render();
+  }
+  function chime() {
+    if (!S.set.sound || !T.ac) return;
+    [0, .35, .7].forEach((d, i) => { const o = T.ac.createOscillator(), g = T.ac.createGain(); o.type = 'sine'; o.frequency.value = [523, 659, 784][i];
+      g.gain.setValueAtTime(0, T.ac.currentTime + d); g.gain.linearRampToValueAtTime(.18, T.ac.currentTime + d + .05); g.gain.exponentialRampToValueAtTime(.001, T.ac.currentTime + d + .9);
+      o.connect(g).connect(T.ac.destination); o.start(T.ac.currentTime + d); o.stop(T.ac.currentTime + d + 1); });
+  }
+  // ---------- actions ----------
+  let delArm = false;
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, r = cur(), i = +b.dataset.i;
+    if (a !== 'del-r') delArm = false;
+    switch (a) {
+      case 'tab': S.view = b.dataset.v; break;
+      case 'pick-r': S.active = b.dataset.id; break;
+      case 'done': r.cards[i].done = true; break;
+      case 'undo': r.cards[i].done = false; break;
+      case 'reset': r.cards.forEach(c => c.done = false); break;
+      case 'up': [r.cards[i - 1], r.cards[i]] = [r.cards[i], r.cards[i - 1]]; break;
+      case 'down': [r.cards[i + 1], r.cards[i]] = [r.cards[i], r.cards[i + 1]]; break;
+      case 'rm': r.cards.splice(i, 1); break;
+      case 'new-r': { const n = mk('My schedule', []); S.routines.push(n); S.active = n.id; break; }
+      case 'preset': { const n = mk(b.dataset.n, PRESETS[b.dataset.n]); S.routines.push(n); S.active = n.id; toast(b.dataset.n + ' added'); break; }
+      case 'del-r': if (!delArm) { delArm = true; b.textContent = 'Tap again to delete'; b.classList.add('warn'); return; }
+        S.routines = S.routines.filter(x => x.id !== S.active); S.active = S.routines[0] && S.routines[0].id; delArm = false; break;
+      case 'set': S.set[b.dataset.k] = b.dataset.v === '1'; break;
+      case 'add': openPicker(k => { cur().cards.push({ k, done: false }); toast(info(k).label + ' added'); save(); render(); }, true); return;
+      case 'ft-pick': openPicker(k => { S.ft[b.dataset.w] = k; S.ft.fd = false; closeM(); }); return;
+      case 'ft-done': S.ft.fd = !S.ft.fd; break;
+      case 'tok-pick': openPicker(k => { S.tok.reward = k; closeM(); }); return;
+      case 'goal': S.tok.goal = +b.dataset.v; S.tok.n = Math.min(S.tok.n, S.tok.goal); break;
+      case 'star': S.tok.n = i < S.tok.n ? i : i + 1; break;
+      case 'tok-reset': S.tok.n = 0; break;
+      case 'tm-min': S.tm.min = +b.dataset.v; clearInterval(T.iv); T = { ...T, left: S.tm.min * 60, run: false, over: false }; break;
+      case 'tm-go': if (!T.ac) try { T.ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (x) { }
+        if (T.run) { T.run = false; clearInterval(T.iv); } else { if (T.left <= 0) T.left = S.tm.min * 60; T.over = false; T.end = Date.now() + T.left * 1000; T.run = true; T.iv = setInterval(tick, 250); } break;
+      case 'tm-reset': clearInterval(T.iv); T = { ...T, left: S.tm.min * 60, run: false, over: false }; break;
+      case 'tm-pick': openPicker(k => { S.tm.then = k; closeM(); }); return;
+      case 'pcat': pickCat = b.dataset.v; drawPicker(); return;
+      case 'pick': if (pickCB) pickCB(b.dataset.k); if ($('#modal') && $('#modal').dataset.multi) drawPicker(true); return;
+      case 'own-save': { const l = $('#ownl').value.trim(); if (!l) { toast('Type a word for the card first.'); return; }
+        const f = $('#ownp').files[0]; let img = ''; if (f) try { img = await resizeImg(f); } catch (x) { toast('That photo could not be read.'); return; }
+        const id = uid(); S.custom[id] = { label: l, img }; save(); pickCat = 'mine'; pickQ = ''; $('#pq').value = ''; drawPicker(); toast('Card saved'); return; }
+      case 'close': closeM(); return;
+    }
+    save(); render();
+  });
+  function closeM() { const m = $('#modal'); if (m) m.remove(); pickCB = null; save(); render(); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#modal')) closeM(); });
+  render();
+  if (DEMO === 'picker') document.querySelector('[data-act="add"]').click();
+  if (DEMO === 'timer') { T.left = S.tm.min * 60 * .62; render(); }
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !DEMO) navigator.serviceWorker.register('sw.js').catch(() => { });
+})();
+
+</script></body></html>
